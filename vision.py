@@ -30,7 +30,7 @@ class EmotionDetector:
     def process_frame(self, frame):
         """
         Runs async analysis and draws bounding boxes on the frame.
-        Returns the annotated frame and the latest detected emotion.
+        Returns the annotated frame, the latest detected emotion.
         """
         current_time = time.time()
         
@@ -43,16 +43,19 @@ class EmotionDetector:
 
         # Draw cached bounding box data
         if self.cached_region and self.cached_emotion:
-            x, y, w, h = self.cached_region['x'], self.cached_region['y'], self.cached_region['w'], self.cached_region['h']
+            x, y, w_box, h_box = self.cached_region['x'], self.cached_region['y'], self.cached_region['w'], self.cached_region['h']
             x, y = max(0, x), max(0, y)
-            cv2.rectangle(frame, (x, y), (x+w, y+h), (0, 255, 0), 2)
+            
+            color = (0, 255, 0)
+            cv2.rectangle(frame, (x, y), (x+w_box, y+h_box), color, 2)
             
             text = f" {self.cached_emotion.upper()} "
+                 
             font = cv2.FONT_HERSHEY_SIMPLEX
             font_scale = 0.7
             thickness = 2
             (text_w, text_h), _ = cv2.getTextSize(text, font, font_scale, thickness)
-            cv2.rectangle(frame, (x, y - text_h - 10), (x + text_w, y), (0, 255, 0), -1)
+            cv2.rectangle(frame, (x, y - text_h - 10), (x + text_w, y), color, -1)
             cv2.putText(frame, text, (x, y - 5), font, font_scale, (0, 0, 0), thickness)
             
         return frame, self.cached_emotion
