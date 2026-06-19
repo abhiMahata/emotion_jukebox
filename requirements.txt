@@ -2,3 +2,5 @@ opencv-python
 deepface
 ytmusicapi
 tf-keras
+flask
+flask-socketio

@@ -41,15 +41,17 @@ class EmotionDetector:
             t_analyze = threading.Thread(target=self.analyze_frame_bg, args=(frame.copy(),), daemon=True)
             t_analyze.start()
 
-        # Draw cached bounding box data
-        if self.cached_region and self.cached_emotion:
-            x, y, w_box, h_box = self.cached_region['x'], self.cached_region['y'], self.cached_region['w'], self.cached_region['h']
+        # Draw cached bounding box data (capture to locals to avoid thread race)
+        emotion = self.cached_emotion
+        region = self.cached_region
+        if region and emotion:
+            x, y, w_box, h_box = region['x'], region['y'], region['w'], region['h']
             x, y = max(0, x), max(0, y)
             
             color = (0, 255, 0)
             cv2.rectangle(frame, (x, y), (x+w_box, y+h_box), color, 2)
             
-            text = f" {self.cached_emotion.upper()} "
+            text = f" {emotion.upper()} "
                  
             font = cv2.FONT_HERSHEY_SIMPLEX
             font_scale = 0.7
@@ -58,4 +60,4 @@ class EmotionDetector:
             cv2.rectangle(frame, (x, y - text_h - 10), (x + text_w, y), color, -1)
             cv2.putText(frame, text, (x, y - 5), font, font_scale, (0, 0, 0), thickness)
             
-        return frame, self.cached_emotion
+        return frame, emotion

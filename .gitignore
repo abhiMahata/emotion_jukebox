@@ -22,3 +22,9 @@ weights/
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Database
+jukebox.db
+
+# Audio cache
+song_cache/

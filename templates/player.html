@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>emotion jukebox</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <!-- Click to activate audio -->
+    <div id="activateOverlay" style="
+        position: fixed; inset: 0; z-index: 999;
+        background: #000;
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        cursor: pointer;
+        font-family: monospace;
+    ">
+        <div style="font-size: 2rem; margin-bottom: 1rem;">🎵</div>
+        <div style="font-size: 0.9rem; color: #fff;">click to start</div>
+        <div style="font-size: 0.6rem; color: #555; margin-top: 0.3rem;">browser requires interaction for audio</div>
+    </div>
+
+    <div class="app-container">
+
+        <h1>emotion jukebox</h1>
+
+        <!-- Mood: just an emoji and label -->
+        <div class="mood-display" id="moodDisplay">
+            <span class="mood-emoji" id="moodEmoji">🔍</span>
+            <div class="mood-label" id="moodLabel">detecting</div>
+        </div>
+
+        <!-- Player -->
+        <div class="player-card" id="playerCard" style="display: none;">
+            <div class="song-title" id="songTitle">—</div>
+            <div class="song-artist" id="songArtist">—</div>
+
+            <div id="yt-player-wrap">
+                <div id="yt-player"></div>
+            </div>
+
+            <div class="feedback-section">
+                <button class="feedback-btn like" id="btnLike" onclick="sendFeedback(1)">👍 good</button>
+                <button class="feedback-btn dislike" id="btnDislike" onclick="sendFeedback(-1)">👎 bad</button>
+            </div>
+        </div>
+
+        <!-- Waiting -->
+        <div class="waiting-state" id="waitingState">
+            <div class="spinner"></div>
+            <p>waiting for face...</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-bar">
+            <span>plays: <span id="statPlays">0</span></span>
+            <span>liked: <span id="statLikes">0</span></span>
+            <span>disliked: <span id="statDislikes">0</span></span>
+        </div>
+
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="/static/app.js"></script>
+
+</body>
+</html>
