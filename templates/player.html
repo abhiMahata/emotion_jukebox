@@ -8,7 +8,6 @@
 </head>
 <body>
 
-    <!-- Click to activate audio -->
     <div id="activateOverlay" style="
         position: fixed; inset: 0; z-index: 999;
         background: #000;
@@ -26,13 +25,11 @@
 
         <h1>emotion jukebox</h1>
 
-        <!-- Mood: just an emoji and label -->
         <div class="mood-display" id="moodDisplay">
             <span class="mood-emoji" id="moodEmoji">🔍</span>
             <div class="mood-label" id="moodLabel">detecting</div>
         </div>
 
-        <!-- Player -->
         <div class="player-card" id="playerCard" style="display: none;">
             <div class="song-title" id="songTitle">—</div>
             <div class="song-artist" id="songArtist">—</div>
@@ -47,13 +44,11 @@
             </div>
         </div>
 
-        <!-- Waiting -->
         <div class="waiting-state" id="waitingState">
             <div class="spinner"></div>
             <p>waiting for face...</p>
         </div>
 
-        <!-- Stats -->
         <div class="stats-bar">
             <span>plays: <span id="statPlays">0</span></span>
             <span>liked: <span id="statLikes">0</span></span>

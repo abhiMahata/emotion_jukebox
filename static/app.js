@@ -8,14 +8,13 @@ var currentRowId = null;
 var songStartTime = null;
 var pendingSongData = null;
 
-var MOOD_EMOJIS = {
+var moodEmojis = {
     'happy': '😄', 'sad': '😢', 'angry': '😠',
     'surprise': '😲', 'fear': '😨', 'disgust': '🤢', 'neutral': '😐'
 };
 
 var socket = io();
 
-// ---- Activation ----
 document.getElementById('activateOverlay').addEventListener('click', function() {
     audioActivated = true;
     this.style.display = 'none';
@@ -24,7 +23,6 @@ document.getElementById('activateOverlay').addEventListener('click', function() 
     document.head.appendChild(tag);
 });
 
-// ---- YouTube API ----
 function onYouTubeIframeAPIReady() {
     ytPlayer = new YT.Player('yt-player', {
         height: '100%',
@@ -56,7 +54,7 @@ function onPlayerReady(event) {
 }
 
 function onPlayerStateChange(event) {
-    if (event.data === 0) { // ENDED
+    if (event.data === 0) {
         socket.emit('song_ended');
     }
 }
@@ -66,11 +64,10 @@ function loadAndPlay(videoId) {
     if (ytReady && ytPlayer) {
         ytPlayer.loadVideoById(videoId);
         ytPlayer.setVolume(0);
-        // Simple fade in
         var vol = 0;
-        var iv = setInterval(function() {
+        var fadeInterval = setInterval(function() {
             vol += 2;
-            if (vol >= 100) { vol = 100; clearInterval(iv); }
+            if (vol >= 100) { vol = 100; clearInterval(fadeInterval); }
             ytPlayer.setVolume(vol);
         }, 40);
     } else {
@@ -82,19 +79,18 @@ function fadeOutThenPlay(newVideoId) {
     if (!ytReady || !ytPlayer) { loadAndPlay(newVideoId); return; }
 
     if (currentRowId && songStartTime) {
-        var dur = (Date.now() - songStartTime) / 1000;
-        socket.emit('listen_duration', { row_id: currentRowId, duration: dur });
+        var listenDur = (Date.now() - songStartTime) / 1000;
+        socket.emit('listen_duration', { row_id: currentRowId, duration: listenDur });
     }
 
     var vol = ytPlayer.getVolume();
-    var iv = setInterval(function() {
+    var fadeInterval = setInterval(function() {
         vol -= 4;
-        if (vol <= 0) { vol = 0; clearInterval(iv); loadAndPlay(newVideoId); }
+        if (vol <= 0) { vol = 0; clearInterval(fadeInterval); loadAndPlay(newVideoId); }
         ytPlayer.setVolume(vol);
     }, 40);
 }
 
-// ---- WebSockets ----
 socket.on('connect', function() {
     console.log('WS connected');
 });
@@ -105,7 +101,7 @@ socket.on('disconnect', function() {
 
 socket.on('mood_update', function(data) {
     if (!data.mood) return;
-    document.getElementById('moodEmoji').textContent = MOOD_EMOJIS[data.mood.toLowerCase()] || '❓';
+    document.getElementById('moodEmoji').textContent = moodEmojis[data.mood.toLowerCase()] || '❓';
     document.getElementById('moodLabel').textContent = data.mood.toLowerCase();
 });
 
@@ -113,7 +109,7 @@ socket.on('play_song', function(data) {
     currentRowId = data.row_id;
     songStartTime = Date.now();
 
-    document.getElementById('moodEmoji').textContent = MOOD_EMOJIS[data.mood.toLowerCase()] || '❓';
+    document.getElementById('moodEmoji').textContent = moodEmojis[data.mood.toLowerCase()] || '❓';
     document.getElementById('moodLabel').textContent = data.mood.toLowerCase();
     document.getElementById('songTitle').textContent = data.title;
     document.getElementById('songArtist').textContent = data.artists;
@@ -144,11 +140,10 @@ socket.on('stats_update', function(data) {
     document.getElementById('statDislikes').textContent = data.disliked;
 });
 
-// ---- Feedback ----
 function sendFeedback(rating) {
     if (!currentRowId) return;
-    var dur = songStartTime ? (Date.now() - songStartTime) / 1000 : 0;
-    socket.emit('feedback', { row_id: currentRowId, rating: rating, duration: dur });
+    var listenDur = songStartTime ? (Date.now() - songStartTime) / 1000 : 0;
+    socket.emit('feedback', { row_id: currentRowId, rating: rating, duration: listenDur });
 
     if (rating === 1) {
         document.getElementById('btnLike').classList.add('active');
